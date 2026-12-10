@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // TROQUE pelo e-mail que você vai usar para entrar no painel
+    function ehAdmin() {
+      return request.auth != null && request.auth.token.email in ['SEU-EMAIL@gmail.com'];
+    }
+    // cardápio e informações: qualquer pessoa lê; só o administrador altera
+    match /{colecao}/{doc} {
+      allow read: if colecao in ['produtos', 'categorias', 'site'];
+      allow write: if ehAdmin() && colecao in ['produtos', 'categorias', 'site'];
+    }
+  }
+}

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel · Prosa Mineira</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2D5A4C">
+<link rel="icon" href="assets/simbolo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/qrcode.js"></script>
+<style>
+body{background:var(--creme)}
+.box{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--verde)}
+input,select,textarea{font:16px var(--sans);padding:10px 12px;border-radius:10px;border:1.5px solid rgba(45,90,76,.25);background:#fff;color:var(--ink);width:100%}
+textarea{min-height:84px;resize:vertical}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}.chk input{width:20px;height:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.msg{min-height:22px;font-size:14px;font-weight:600}.msg.err{color:#a3261b}.msg.ok{color:var(--verde)}
+</style>
+</head>
+<body>
+<div id="selo"></div>
+<header class="top"><div class="wrap">
+  <a href="index.html" aria-label="Ver o site"><span class="mk mk-nome"></span></a>
+  <nav id="abas" hidden><a href="#produtos">Produtos</a><a href="#categorias">Categorias</a><a href="#site">Site</a><a href="#qr">QR Code</a><a href="#" id="sair">Sair</a></nav>
+</div></header>
+
+<section id="login" class="band" hidden><div class="wrap" style="max-width:420px">
+  <form class="box" id="fLogin" style="display:grid;gap:14px">
+    <span class="mk mk-sim" style="width:56px;color:var(--verde)"></span>
+    <h1 style="font-size:30px;margin:0">Painel da casa</h1>
+    <label>E-mail<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label>Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>
+    <button class="btn verde">Entrar</button><div class="msg" id="lMsg"></div>
+  </form>
+</div></section>
+
+<style>
+.ferr{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.ferr input,.ferr select{width:auto;flex:1 1 180px}
+.lista{display:grid;gap:10px}
+.lin{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:var(--sh)}
+.lin img,.lin .ph{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.lin b{font-family:var(--serif);font-size:17px;color:var(--verde)}
+.lin small{display:block;opacity:.75}
+.lin .acs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mini{min-height:38px;padding:0 12px;border-radius:999px;border:0;font:600 13px var(--sans);cursor:pointer;background:var(--creme);color:var(--verde)}
+.mini.on{background:var(--verde);color:var(--creme)}.mini.del{color:#a3261b}
+.off{opacity:.55}
+@media(max-width:640px){.lin{grid-template-columns:48px minmax(0,1fr)}.lin .acs{grid-column:1/-1;justify-content:flex-start}}
+dialog{border:0;border-radius:var(--r);padding:0;max-width:min(640px,94vw);width:100%;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(31,66,55,.55)}
+dialog form{padding:22px;display:grid;gap:14px}
+.fotoP{display:flex;gap:14px;align-items:center}.fotoP img{width:96px;height:96px;border-radius:12px;object-fit:cover}
+</style>
+<main id="painel" class="band" hidden><div class="wrap">
+
+  <section id="v-produtos">
+    <div class="ferr"><h2 style="margin:0;flex:1 1 100%">Produtos do cardápio</h2>
+      <input id="busca" type="search" placeholder="Buscar produto"><select id="fCat"></select>
+      <button class="btn" id="novo">+ Novo produto</button></div>
+    <div class="lista" id="lista"></div>
+  </section>
+
+  <section id="v-categorias" hidden>
+    <h2>Categorias</h2><p class="muted">A ordem define a sequência no cardápio (menor aparece primeiro).</p>
+    <div class="lista" id="cats"></div>
+    <form class="box ferr" id="fCatNova" style="margin-top:16px"><input id="catNome" placeholder="Nova categoria (ex.: Salgados)" required><button class="btn verde">Adicionar</button></form>
+  </section>
+
+  <section id="v-site" hidden>
+    <h2>Informações do site</h2>
+    <form class="box" id="fSite" style="display:grid;gap:14px">
+      <label>Sobre a casa<textarea name="sobre"></textarea></label>
+      <div class="grid2"><label>Endereço<input name="endereco"></label><label>Cidade / UF<input name="cidade"></label>
+      <label>Horário<input name="horario" placeholder="Seg a sáb · 12h às 20h"></label><label>WhatsApp<input name="whatsapp" placeholder="(79) 99999-9999"></label>
+      <label>Instagram<input name="instagram" placeholder="@prosamineira"></label><label>Link do Google Maps<input name="mapa" placeholder="https://maps.app.goo.gl/..."></label></div>
+      <button class="btn verde">Salvar informações</button><div class="msg" id="sMsg"></div>
+    </form>
+  </section>
+
+  <section id="v-qr" hidden>
+    <h2>QR Code das mesas</h2>
+    <div class="grid2" style="align-items:start">
+      <div class="box" style="display:grid;gap:12px">
+        <label>Endereço do cardápio<input id="qrUrl"></label>
+        <p class="muted" style="margin:0;font-size:14px">Depois de publicar o site, confira se este é o endereço real do cardápio. Imprima o display em papel couchê 250 g, no tamanho 10 × 15 cm.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn verde" id="qrBaixar" download="Prosa Mineira - QR da mesa.svg">Baixar display (SVG)</a><button class="btn alt" id="qrCopiar" type="button">Copiar link</button></div>
+        <div class="msg" id="qMsg"></div>
+      </div>
+      <div id="qrPrev" class="box" style="display:grid;place-items:center"></div>
+    </div>
+  </section>
+  <p class="msg err" id="pMsg"></p>
+</div></main>
+
+<dialog id="dlg"><form id="fProd" method="dialog">
+  <h2 style="margin:0" id="dTit">Produto</h2>
+  <label>Nome<input name="nome" required maxlength="80"></label>
+  <div class="grid2"><label>Categoria<select name="categoria" id="dCat" required></select></label>
+  <label>Preço (R$)<input name="preco" type="number" step="0.01" min="0" required inputmode="decimal"></label></div>
+  <label>Descrição<textarea name="descricao" maxlength="240"></textarea></label>
+  <div class="fotoP"><img id="dFoto" alt="" hidden><label style="flex:1">Foto (opcional)<input type="file" accept="image/*" id="dArq"></label><button type="button" class="mini del" id="dSemFoto">Remover foto</button></div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap"><label class="chk"><input type="checkbox" name="disponivel"> Disponível</label><label class="chk"><input type="checkbox" name="destaque"> Destaque no site</label>
+  <label style="width:120px">Ordem<input name="ordem" type="number" step="1"></label></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn alt" value="cancel" formnovalidate>Cancelar</button><button class="btn verde" id="dSalvar" value="ok">Salvar</button></div>
+</form></dialog>
+<dialog id="conf"><form method="dialog" style="padding:22px;display:grid;gap:14px"><p id="confTxt" style="margin:0;font-size:17px"></p>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn alt" value="n">Cancelar</button><button class="btn" value="s" style="background:#a3261b;color:#fff">Apagar</button></div></form></dialog>
+
+<script type="module">
+import {carregar, salvar, apagar, entrar, sair, aoLogar, esc, brl, uid, selo, fotoParaDataURL, isDemo, enviarExemplo} from './assets/app.js';
+{
+  const $ = id => document.getElementById(id);
+  $('selo').innerHTML = selo();
+  let D = {site:{}, categorias:[], produtos:[]}, editando = null, fotoNova = undefined;
+  const erro = e => { $('pMsg').textContent = 'Não foi possível salvar: ' + (e && e.message || e) + '. Verifique a conexão e o login.'; };
+  const perguntar = txt => new Promise(ok => { $('confTxt').textContent = txt; $('conf').returnValue = ''; $('conf').showModal(); $('conf').addEventListener('close', () => ok($('conf').returnValue === 's'), {once:true}); });
+
+  async function recarregar(){ D = await carregar(); renderTudo(); }
+  function renderTudo(){ renderProdutos(); renderCats(); renderSite(); renderQR(); }
+
+  function nomeCat(id){ return (D.categorias.find(c => c.id === id) || {}).nome || 'Sem categoria'; }
+  function renderProdutos(){
+    const opts = D.categorias.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
+    const f = $('fCat').value; $('fCat').innerHTML = '<option value="">Todas as categorias</option>' + opts; $('fCat').value = f;
+    $('dCat').innerHTML = opts;
+    const t = $('busca').value.trim().toLowerCase();
+    const L = D.produtos.filter(p => (!f || p.categoria === f) && (!t || p.nome.toLowerCase().includes(t)));
+    $('lista').innerHTML = L.length ? L.map(p => `<div class="lin ${p.disponivel === false ? 'off' : ''}">
+      ${p.foto ? `<img src="${esc(p.foto)}" alt="">` : '<div class="ph ph-foto"></div>'}
+      <div><b>${esc(p.nome)}</b><small>${esc(nomeCat(p.categoria))} · ${brl(p.preco)}</small></div>
+      <div class="acs"><button class="mini ${p.disponivel !== false ? 'on' : ''}" data-a="disp" data-id="${esc(p.id)}">${p.disponivel !== false ? 'Disponível' : 'Esgotado'}</button>
+      <button class="mini ${p.destaque ? 'on' : ''}" data-a="dest" data-id="${esc(p.id)}">Destaque</button>
+      <button class="mini" data-a="edit" data-id="${esc(p.id)}">Editar</button><button class="mini del" data-a="del" data-id="${esc(p.id)}">Apagar</button></div></div>`).join('')
+      : `<div class="box">Nenhum produto ainda. ${!isDemo && !D.produtos.length ? '<button class="mini on" id="exemplo">Carregar cardápio de exemplo</button>' : 'Clique em “+ Novo produto”.'}</div>`;
+    const ex = $('exemplo'); if (ex) ex.onclick = async () => { ex.disabled = true; try { await enviarExemplo(); await recarregar(); } catch (e) { erro(e); } };
+  }
+  $('busca').addEventListener('input', renderProdutos); $('fCat').addEventListener('change', renderProdutos);
+  $('lista').addEventListener('click', async ev => {
+    const b = ev.target.closest('button[data-a]'); if (!b) return;
+    const p = D.produtos.find(x => x.id === b.dataset.id); if (!p) return;
+    try {
+      if (b.dataset.a === 'disp') { await salvar('produtos', {...p, disponivel: p.disponivel === false}); }
+      else if (b.dataset.a === 'dest') { await salvar('produtos', {...p, destaque: !p.destaque}); }
+      else if (b.dataset.a === 'edit') return abrir(p);
+      else if (b.dataset.a === 'del') { if (!await perguntar(`Apagar “${p.nome}” do cardápio?`)) return; await apagar('produtos', p.id); }
+      await recarregar();
+    } catch (e) { erro(e); }
+  });
+
+  function abrir(p){
+    editando = p || null; fotoNova = undefined;
+    const f = $('fProd'); f.reset(); $('dTit').textContent = p ? 'Editar produto' : 'Novo produto';
+    const v = p || {nome:'', categoria: D.categorias[0]?.id, preco:'', descricao:'', disponivel:true, destaque:false, ordem: D.produtos.length};
+    for (const k of ['nome','categoria','preco','descricao','ordem']) f.elements[k].value = v[k] ?? '';
+    f.elements.disponivel.checked = v.disponivel !== false; f.elements.destaque.checked = !!v.destaque;
+    $('dFoto').hidden = !v.foto; $('dFoto').src = v.foto || '';
+    $('dlg').showModal();
+  }
+  $('novo').onclick = () => D.categorias.length ? abrir(null) : ($('pMsg').textContent = 'Crie uma categoria antes de cadastrar produtos.');
+  $('dArq').onchange = async e => { const a = e.target.files[0]; if (!a) return; fotoNova = await fotoParaDataURL(a); $('dFoto').src = fotoNova; $('dFoto').hidden = false; };
+  $('dSemFoto').onclick = () => { fotoNova = ''; $('dFoto').hidden = true; };
+  $('fProd').addEventListener('submit', async e => {
+    if (e.submitter && e.submitter.value === 'cancel') return;
+    e.preventDefault(); const f = e.target;
+    const p = {id: editando?.id || uid(), nome: f.elements.nome.value.trim(), categoria: f.elements.categoria.value, preco: Number(f.elements.preco.value) || 0,
+      descricao: f.elements.descricao.value.trim(), disponivel: f.elements.disponivel.checked, destaque: f.elements.destaque.checked,
+      ordem: Number(f.elements.ordem.value) || 0, foto: fotoNova !== undefined ? fotoNova : (editando?.foto || '')};
+    $('dSalvar').disabled = true;
+    try { await salvar('produtos', p); $('dlg').close(); await recarregar(); } catch (er) { erro(er); } finally { $('dSalvar').disabled = false; }
+  });
+
+  function renderCats(){
+    $('cats').innerHTML = D.categorias.map(c => `<div class="lin" style="grid-template-columns:minmax(0,1fr) 90px auto">
+      <input value="${esc(c.nome)}" data-n="${esc(c.id)}" aria-label="Nome da categoria"><input type="number" value="${esc(c.ordem ?? 0)}" data-o="${esc(c.id)}" aria-label="Ordem">
+      <div class="acs"><button class="mini on" data-s="${esc(c.id)}">Salvar</button><button class="mini del" data-d="${esc(c.id)}">Apagar</button></div></div>`).join('') || '<div class="box">Nenhuma categoria.</div>';
+  }
+  $('cats').addEventListener('click', async ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    try {
+      if (b.dataset.s) { const id = b.dataset.s; await salvar('categorias', {id, nome: document.querySelector(`[data-n="${CSS.escape(id)}"]`).value.trim(), ordem: Number(document.querySelector(`[data-o="${CSS.escape(id)}"]`).value) || 0}); }
+      if (b.dataset.d) { const id = b.dataset.d, n = D.produtos.filter(p => p.categoria === id).length;
+        if (n) { $('pMsg').textContent = `Essa categoria tem ${n} produto(s). Mude-os de categoria antes de apagar.`; return; }
+        if (!await perguntar('Apagar esta categoria?')) return; await apagar('categorias', id); }
+      await recarregar();
+    } catch (e) { erro(e); }
+  });
+  $('fCatNova').addEventListener('submit', async e => { e.preventDefault(); const nome = $('catNome').value.trim(); if (!nome) return;
+    try { await salvar('categorias', {id: uid(), nome, ordem: D.categorias.length + 1}); $('catNome').value = ''; await recarregar(); } catch (er) { erro(er); } });
+
+  function renderSite(){ const f = $('fSite'); for (const k of ['sobre','endereco','cidade','horario','whatsapp','instagram','mapa']) f.elements[k].value = D.site[k] || ''; }
+  $('fSite').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, o = {};
+    for (const k of ['sobre','endereco','cidade','horario','whatsapp','instagram','mapa']) o[k] = f.elements[k].value.trim();
+    try { await salvar('site', o); $('sMsg').className = 'msg ok'; $('sMsg').textContent = 'Informações salvas.'; await recarregar(); } catch (er) { erro(er); } });
+
+  // QR Code do display de mesa (10 x 15 cm)
+  let LOGO = null; // caminho vetorial do logotipo oficial
+  fetch('assets/logo.svg').then(r => r.text()).then(t => { const vb = t.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), d = t.match(/ d="([^"]+)"/); if (vb && d) { LOGO = {w:+vb[1], h:+vb[2], d:d[1]}; renderQR(); } }).catch(() => {});
+  function displaySVG(url){
+    if (!window.qrcode) return '';
+    const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), s = 58 / n; let r = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) r += `M${(21 + x*s).toFixed(3)},${(55 + y*s).toFixed(3)}h${s.toFixed(3)}v${s.toFixed(3)}h-${s.toFixed(3)}z`;
+    const lw = 62, logo = LOGO ? `<g transform="translate(${(100 - lw)/2},12) scale(${(lw / LOGO.w).toFixed(5)})"><path fill="#F4E6D0" fill-rule="evenodd" d="${LOGO.d}"/></g>`
+      : '<text x="50" y="30" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="12" fill="#F4E6D0">Prosa Mineira</text>';
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="150mm" viewBox="0 0 100 150">
+<rect width="100" height="150" fill="#2D5A4C"/><rect x="6" y="6" width="88" height="138" rx="4" fill="none" stroke="#D9A441" stroke-width=".4"/>${logo}
+<text x="50" y="49" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-size="5" fill="#F4E6D0">Aponte a câmera e veja o cardápio</text>
+<rect x="18" y="52" width="64" height="64" rx="3" fill="#F4E6D0"/><path d="${r}" fill="#2D5A4C"/>
+<text x="50" y="126" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="600" font-size="3.6" fill="#F4E6D0">Peça ao atendente · Mesa ____</text>
+<text x="50" y="133" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="2.4" fill="#D9A441">${esc(url.replace(/^https?:\/\//, ''))}</text></svg>`;
+  }
+  function renderQR(){
+    if (!$('qrUrl').value) $('qrUrl').value = new URL('cardapio.html', location.href).href;
+    const svg = displaySVG($('qrUrl').value);
+    $('qrPrev').innerHTML = svg ? svg.replace('width="100mm" height="150mm"', 'width="100%" style="max-width:300px;height:auto"') : 'O gerador de QR não carregou. Atualize a página.';
+    if (svg) $('qrBaixar').href = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+  }
+  $('qrUrl').addEventListener('input', renderQR);
+  $('qrCopiar').onclick = async () => { try { await navigator.clipboard.writeText($('qrUrl').value); $('qMsg').className = 'msg ok'; $('qMsg').textContent = 'Link copiado.'; } catch (e) { $('qMsg').textContent = 'Copie o link do campo acima.'; } };
+
+  // abas
+  function aba(){ const h = (location.hash || '#produtos').slice(1);
+    for (const v of ['produtos','categorias','site','qr']) $('v-' + v).hidden = v !== h;
+    for (const a of document.querySelectorAll('#abas a')) a.classList.toggle('on', a.getAttribute('href') === '#' + h); }
+  addEventListener('hashchange', aba);
+  $('sair').onclick = async e => { e.preventDefault(); await sair(); if (isDemo) location.reload(); };
+
+  $('fLogin').addEventListener('submit', async e => { e.preventDefault(); $('lMsg').className = 'msg';
+    try { await entrar($('lEmail').value, $('lSenha').value); } catch (er) { $('lMsg').className = 'msg err'; $('lMsg').textContent = 'E-mail ou senha incorretos.'; } });
+
+  aoLogar(async u => {
+    $('login').hidden = !!u; $('painel').hidden = !u; $('abas').hidden = !u;
+    if (u) { aba(); try { await recarregar(); } catch (e) { $('pMsg').textContent = 'Não foi possível carregar os dados.'; } }
+  });
+}
+</script>
+</body>
+</html>

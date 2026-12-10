@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardápio · Prosa Mineira</title>
+<meta name="theme-color" content="#2D5A4C">
+<link rel="icon" href="assets/simbolo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="selo"></div>
+<style>
+.cab{background:var(--verde);color:var(--creme);text-align:center;padding:30px 16px 0}
+.cab .logo2{width:min(70vw,300px);margin:0 auto}
+.cab p{margin:10px 0 18px;font-size:14px;opacity:.85}
+.cab .faixa{height:22px;margin:0 -16px;border-top:2px solid var(--dourado)}
+.barra{position:sticky;top:0;z-index:10;background:var(--creme-2);border-bottom:1px solid rgba(45,90,76,.15);padding:10px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px max(4vw,14px);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;scroll-snap-align:start;text-decoration:none;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px;background:#fff;color:var(--verde);box-shadow:inset 0 0 0 1.5px rgba(45,90,76,.25);min-height:40px;display:flex;align-items:center}
+.chips a.on{background:var(--verde);color:var(--creme);box-shadow:none}
+.busca{max-width:760px;margin:8px auto 0;padding:0 max(4vw,14px)}
+.busca input{width:100%;font:16px var(--sans);padding:11px 16px;border-radius:999px;border:1.5px solid rgba(45,90,76,.25);background:#fff;color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:8px max(4vw,14px) 40px}
+.cat{padding-top:22px}
+.cat h2{display:flex;align-items:center;gap:10px;font-size:28px;margin-bottom:6px}
+.cat h2::after{content:"";flex:1;height:1px;background:rgba(45,90,76,.25)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:16px 0;border-bottom:1px dashed rgba(45,90,76,.25)}
+.item h3{font-size:19px;margin:0 0 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item p{margin:0 0 6px;font-size:14.5px;opacity:.8}
+.item img,.item .ph{width:96px;height:96px;border-radius:12px;object-fit:cover}
+
+.nada{text-align:center;padding:40px 0;opacity:.75}
+.rod{background:var(--verde);color:var(--creme);text-align:center;padding:26px 16px;font-size:14px}
+.rod a{color:var(--dourado)}
+</style>
+<header class="cab">
+  <img class="logo2" src="assets/logo-2cores.svg" alt="Prosa Mineira — Café, Causos &amp; Sabores">
+  <p>Cardápio · faça seu pedido ao atendente</p>
+  <div class="faixa ladrilho"></div>
+</header>
+<div class="barra">
+  <nav class="chips" id="chips" aria-label="Categorias"></nav>
+  <div class="busca"><input id="q" type="search" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio"></div>
+</div>
+<main id="menu"><p class="nada">Carregando o cardápio…</p></main>
+<footer class="rod" id="rod"><a href="index.html">Conheça a Prosa Mineira</a></footer>
+
+<script type="module">
+import {carregar, esc, brl, selo, wpp} from './assets/app.js';
+{
+  document.getElementById('selo').innerHTML = selo();
+  const menu = document.getElementById('menu'), chips = document.getElementById('chips'), q = document.getElementById('q');
+  let dados = null;
+  const t = setTimeout(() => { if (!dados) menu.innerHTML = '<p class="nada">Não foi possível carregar o cardápio. Atualize a página.</p>'; }, 10000);
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+  function render(){
+    const termo = norm(q.value.trim());
+    const vis = dados.produtos.filter(p => p.disponivel !== false && (!termo || norm(p.nome + ' ' + p.descricao).includes(termo)));
+    const cats = dados.categorias.filter(c => vis.some(p => p.categoria === c.id));
+    chips.innerHTML = cats.map(c => `<a href="#c-${esc(c.id)}" data-c="${esc(c.id)}">${esc(c.nome)}</a>`).join('');
+    menu.innerHTML = cats.length ? cats.map(c => `<section class="cat" id="c-${esc(c.id)}"><h2>${esc(c.nome)}</h2>${
+      vis.filter(p => p.categoria === c.id).map(p => `<div class="item"><div><h3>${esc(p.nome)}${p.destaque ? ' <span class="tag">Destaque</span>' : ''}</h3>
+        <p>${esc(p.descricao)}</p><span class="price">${brl(p.preco)}</span></div>
+        ${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : '<div class="ph ph-foto"></div>'}</div>`).join('')}</section>`).join('')
+      : `<p class="nada">${termo ? 'Nada encontrado para essa busca.' : 'O cardápio ainda está sendo preparado.'}</p>`;
+    marcar();
+  }
+  function marcar(){
+    let at = null;
+    for (const s of menu.querySelectorAll('.cat')) if (s.getBoundingClientRect().top < 140) at = s.id;
+    for (const a of chips.querySelectorAll('a')) { const on = 'c-' + a.dataset.c === at; a.classList.toggle('on', on); if (on) a.scrollIntoView({block:'nearest', inline:'nearest'}); }
+  }
+  addEventListener('scroll', marcar, {passive:true});
+  q.addEventListener('input', render);
+  try {
+    dados = await carregar(); clearTimeout(t); render();
+    const s = dados.site, partes = [];
+    if (s.horario) partes.push(esc(s.horario));
+    if (s.whatsapp) partes.push(`WhatsApp <a href="${esc(wpp(s.whatsapp))}">${esc(s.whatsapp)}</a>`);
+    partes.push('<a href="index.html">Conheça a Prosa Mineira</a>');
+    document.getElementById('rod').innerHTML = partes.join(' · ');
+  } catch (e) { clearTimeout(t); menu.innerHTML = '<p class="nada">Não foi possível carregar o cardápio. Atualize a página.</p>'; }
+}
+</script>
+</body>
+</html>
