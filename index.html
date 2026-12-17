@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prosa Mineira · Café, Causos & Sabores</title>
-<meta name="description" content="Prosa Mineira — café especial, quitandas e sabores de Minas.">
+<meta name="description" content="Prosa Mineira — café especial, pão de queijo, cuscuz e sabores de Minas.">
 <meta name="theme-color" content="#1F4A40">
 <link rel="icon" href="assets/simbolo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,7 +77,7 @@ body{background:var(--creme)}
   <div class="meio">
     <img class="logo2" src="assets/logo-2cores.svg" alt="Prosa Mineira — Café, Causos &amp; Sabores">
     <div class="linha">
-      <h1 class="it rv">Café especial, quitandas e prosa boa numa casa mineira.</h1>
+      <h1 class="it rv">Café especial, pão de queijo e prosa boa numa casa mineira.</h1>
       <div class="rv"><p>Café passado na hora, pão de queijo saindo do forno e a mesa posta para sentar sem pressa.</p>
         <div class="acts"><a class="btn seta" href="cardapio.html">Ver o cardápio</a><a class="btn alt" href="#visite">Como chegar</a></div></div>
     </div>
@@ -94,8 +94,8 @@ body{background:var(--creme)}
 @keyframes corre{to{transform:translateX(-50%)}}
 </style>
 <div class="marq" aria-hidden="true"><div>
-  <span>Café especial<b>✦</b>Quitandas<b>✦</b>Sabores de Minas<b>✦</b>Causos à mesa<b>✦</b></span><span>Café especial<b>✦</b>Quitandas<b>✦</b>Sabores de Minas<b>✦</b>Causos à mesa<b>✦</b></span>
-  <span>Café especial<b>✦</b>Quitandas<b>✦</b>Sabores de Minas<b>✦</b>Causos à mesa<b>✦</b></span><span>Café especial<b>✦</b>Quitandas<b>✦</b>Sabores de Minas<b>✦</b>Causos à mesa<b>✦</b></span>
+  <span>Café especial<b>✦</b>Pão de queijo<b>✦</b>Sabores de Minas<b>✦</b>Causos à mesa<b>✦</b></span><span>Café especial<b>✦</b>Pão de queijo<b>✦</b>Sabores de Minas<b>✦</b>Causos à mesa<b>✦</b></span>
+  <span>Café especial<b>✦</b>Pão de queijo<b>✦</b>Sabores de Minas<b>✦</b>Causos à mesa<b>✦</b></span><span>Café especial<b>✦</b>Pão de queijo<b>✦</b>Sabores de Minas<b>✦</b>Causos à mesa<b>✦</b></span>
 </div></div>
 
 <style>
@@ -182,9 +182,9 @@ body{background:var(--creme)}
     <div class="b-foto rv" role="img" aria-label="Fachada verde da Prosa Mineira com deck de ladrilho"><span>A nossa fachada</span></div>
     <div class="b-sobre rv"><h2>Um cantinho de Minas para sentar sem pressa</h2><p id="sobreTxt"></p></div>
     <article class="b-cafe rv"><h3>Café do coador</h3><p>Grãos do Sul de Minas, coados na hora no pano e servidos no bule esmaltado.</p><a href="cardapio.html#c-cafes">Ver os cafés</a></article>
-    <article class="b-quit rv"><h3>Quitanda saindo do forno</h3><p>Pão de queijo, broa, biscoito de polvilho e rosca da roça, todos os dias.</p><a href="cardapio.html#c-quitandas">Ver as quitandas</a></article>
+    <article class="b-quit rv"><h3>Pão de queijo saindo do forno</h3><p>Tradicional ou recheado: charque com requeijão, pernil com barbecue, linguiça, filé com três queijos e muito mais.</p><a href="cardapio.html#c-paes-queijo">Ver os pães de queijo</a></article>
     <div class="b-frase rv"><blockquote>“Prosa boa se serve quente.”</blockquote></div>
-    <div class="b-pil rv"><div><b>Café</b>Grãos mineiros, coados e tirados na hora.</div><div><b>Causos</b>Mesa boa para conversar com calma.</div><div><b>Sabores</b>Quitandas e pratos da cozinha mineira.</div></div>
+    <div class="b-pil rv"><div><b>Café</b>Grãos mineiros, coados e tirados na hora.</div><div><b>Causos</b>Mesa boa para conversar com calma.</div><div><b>Sabores</b>Pão de queijo, cuscuz e pratos da cozinha regional.</div></div>
   </div>
 </div></section>
 
@@ -257,14 +257,14 @@ import {carregar, esc, brl, selo, wpp} from './assets/app.js';
     const card = p => `<article data-cat="${esc(p.categoria)}"><div class="ft ${p.foto ? '' : 'ph-foto'}">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">` : ''}${p.destaque ? '<span class="selo-d">Destaque</span>' : ''}</div>
       <div class="tx"><span class="cat">${esc(nomeCat(p.categoria))}</span><h3>${esc(p.nome)}</h3><p>${esc(p.descricao)}</p><span class="preco">${brl(p.preco)}</span></div></article>`;
     const mostra = cat => {
-      const lista = cat ? todos.filter(p => p.categoria === cat) : todos;
+      const lista = cat === '*' ? todos.filter(p => p.destaque) : cat ? todos.filter(p => p.categoria === cat) : todos;
       $('cards').innerHTML = lista.length ? lista.map(card).join('') : '<div class="vazio">Os produtos aparecem aqui quando forem cadastrados no painel.</div>';
       $('filtros').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.cat || '') === (cat || ''))));
     };
     const usadas = categorias.filter(c => vis.some(p => p.categoria === c.id));
-    $('filtros').innerHTML = '<button type="button" data-cat="">Todos</button>' + usadas.map(c => `<button type="button" data-cat="${esc(c.id)}">${esc(c.nome)}</button>`).join('');
+    $('filtros').innerHTML = (vis.some(p => p.destaque) ? '<button type="button" data-cat="*">Destaques</button>' : '') + '<button type="button" data-cat="">Todos</button>' + usadas.map(c => `<button type="button" data-cat="${esc(c.id)}">${esc(c.nome)}</button>`).join('');
     $('filtros').onclick = e => { const b = e.target.closest('button'); if (b) mostra(b.dataset.cat); };
-    mostra('');
+    mostra(vis.some(p => p.destaque) ? '*' : '');
     const ig = String(site.instagram || '').replace('@', ''), end = [site.endereco, site.cidade].filter(Boolean).join(' — ');
     const endHtml = [site.endereco, site.cidade].filter(Boolean).map(esc).join('<br>');
     const linhas = [['Endereço', endHtml], ['Horário', esc(site.horario)],

@@ -32,6 +32,8 @@ main{max-width:760px;margin:0 auto;padding:8px max(4vw,14px) 40px}
 .item h3{font-size:19px;margin:0 0 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .item p{margin:0 0 6px;font-size:14.5px;opacity:.8}
 .item img,.item .ph{width:96px;height:96px;border-radius:12px;object-fit:cover}
+.nota{margin:-2px 0 4px;font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--terra)}
+.grp{margin:18px 0 0;font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--verde);opacity:.85}
 
 .nada{text-align:center;padding:40px 0;opacity:.75}
 .rod{background:var(--verde);color:var(--creme);text-align:center;padding:26px 16px;font-size:14px}
@@ -63,10 +65,11 @@ import {carregar, esc, brl, selo, wpp} from './assets/app.js';
     const vis = dados.produtos.filter(p => p.disponivel !== false && (!termo || norm(p.nome + ' ' + p.descricao).includes(termo)));
     const cats = dados.categorias.filter(c => vis.some(p => p.categoria === c.id));
     chips.innerHTML = cats.map(c => `<a href="#c-${esc(c.id)}" data-c="${esc(c.id)}">${esc(c.nome)}</a>`).join('');
-    menu.innerHTML = cats.length ? cats.map(c => `<section class="cat" id="c-${esc(c.id)}"><h2>${esc(c.nome)}</h2>${
-      vis.filter(p => p.categoria === c.id).map(p => `<div class="item"><div><h3>${esc(p.nome)}${p.destaque ? ' <span class="tag">Destaque</span>' : ''}</h3>
+    const item = p => `<div class="item"><div><h3>${esc(p.nome)}${p.destaque ? ' <span class="tag">Destaque</span>' : ''}</h3>
         <p>${esc(p.descricao)}</p><span class="price">${brl(p.preco)}</span></div>
-        ${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : '<div class="ph ph-foto"></div>'}</div>`).join('')}</section>`).join('')
+        ${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : '<div class="ph ph-foto"></div>'}</div>`;
+    const lista = its => { let g = null, h = ''; for (const p of its) { if ((p.grupo || '') !== g) { g = p.grupo || ''; if (g) h += `<h3 class="grp">${esc(g)}</h3>`; } h += item(p); } return h; };
+    menu.innerHTML = cats.length ? cats.map(c => `<section class="cat" id="c-${esc(c.id)}"><h2>${esc(c.nome)}</h2>${c.nota ? `<p class="nota">${esc(c.nota)}</p>` : ''}${lista(vis.filter(p => p.categoria === c.id))}</section>`).join('')
       : `<p class="nada">${termo ? 'Nada encontrado para essa busca.' : 'O cardápio ainda está sendo preparado.'}</p>`;
     marcar();
   }

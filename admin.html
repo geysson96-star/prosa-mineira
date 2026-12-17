@@ -103,6 +103,7 @@ dialog form{padding:22px;display:grid;gap:14px}
   <label>Nome<input name="nome" required maxlength="80"></label>
   <div class="grid2"><label>Categoria<select name="categoria" id="dCat" required></select></label>
   <label>Preço (R$)<input name="preco" type="number" step="0.01" min="0" required inputmode="decimal"></label></div>
+  <label>Subgrupo (opcional)<input name="grupo" maxlength="60" placeholder="Ex.: Cuscuz recheado"></label>
   <label>Descrição<textarea name="descricao" maxlength="240"></textarea></label>
   <div class="fotoP"><img id="dFoto" alt="" hidden><label style="flex:1">Foto (opcional)<input type="file" accept="image/*" id="dArq"></label><button type="button" class="mini del" id="dSemFoto">Remover foto</button></div>
   <div style="display:flex;gap:18px;flex-wrap:wrap"><label class="chk"><input type="checkbox" name="disponivel"> Disponível</label><label class="chk"><input type="checkbox" name="destaque"> Destaque no site</label>
@@ -157,7 +158,7 @@ import {carregar, salvar, apagar, entrar, sair, aoLogar, esc, brl, uid, selo, fo
     editando = p || null; fotoNova = undefined;
     const f = $('fProd'); f.reset(); $('dTit').textContent = p ? 'Editar produto' : 'Novo produto';
     const v = p || {nome:'', categoria: D.categorias[0]?.id, preco:'', descricao:'', disponivel:true, destaque:false, ordem: D.produtos.length};
-    for (const k of ['nome','categoria','preco','descricao','ordem']) f.elements[k].value = v[k] ?? '';
+    for (const k of ['nome','categoria','preco','grupo','descricao','ordem']) f.elements[k].value = v[k] ?? '';
     f.elements.disponivel.checked = v.disponivel !== false; f.elements.destaque.checked = !!v.destaque;
     $('dFoto').hidden = !v.foto; $('dFoto').src = v.foto || '';
     $('dlg').showModal();
@@ -169,7 +170,7 @@ import {carregar, salvar, apagar, entrar, sair, aoLogar, esc, brl, uid, selo, fo
     if (e.submitter && e.submitter.value === 'cancel') return;
     e.preventDefault(); const f = e.target;
     const p = {id: editando?.id || uid(), nome: f.elements.nome.value.trim(), categoria: f.elements.categoria.value, preco: Number(f.elements.preco.value) || 0,
-      descricao: f.elements.descricao.value.trim(), disponivel: f.elements.disponivel.checked, destaque: f.elements.destaque.checked,
+      descricao: f.elements.descricao.value.trim(), grupo: f.elements.grupo.value.trim(), disponivel: f.elements.disponivel.checked, destaque: f.elements.destaque.checked,
       ordem: Number(f.elements.ordem.value) || 0, foto: fotoNova !== undefined ? fotoNova : (editando?.foto || '')};
     $('dSalvar').disabled = true;
     try { await salvar('produtos', p); $('dlg').close(); await recarregar(); } catch (er) { erro(er); } finally { $('dSalvar').disabled = false; }
@@ -183,7 +184,7 @@ import {carregar, salvar, apagar, entrar, sair, aoLogar, esc, brl, uid, selo, fo
   $('cats').addEventListener('click', async ev => {
     const b = ev.target.closest('button'); if (!b) return;
     try {
-      if (b.dataset.s) { const id = b.dataset.s; await salvar('categorias', {id, nome: document.querySelector(`[data-n="${CSS.escape(id)}"]`).value.trim(), ordem: Number(document.querySelector(`[data-o="${CSS.escape(id)}"]`).value) || 0}); }
+      if (b.dataset.s) { const id = b.dataset.s; await salvar('categorias', {...(D.categorias.find(c => c.id === id) || {}), id, nome: document.querySelector(`[data-n="${CSS.escape(id)}"]`).value.trim(), ordem: Number(document.querySelector(`[data-o="${CSS.escape(id)}"]`).value) || 0}); }
       if (b.dataset.d) { const id = b.dataset.d, n = D.produtos.filter(p => p.categoria === id).length;
         if (n) { $('pMsg').textContent = `Essa categoria tem ${n} produto(s). Mude-os de categoria antes de apagar.`; return; }
         if (!await perguntar('Apagar esta categoria?')) return; await apagar('categorias', id); }
